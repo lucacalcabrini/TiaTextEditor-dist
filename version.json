@@ -1,11 +1,13 @@
 {
-  "version": "5.25",
-  "filename": "TIA_TextList_Editor_MULTI_v5.25.html",
-  "date": "2026-11-27",
+  "version": "5.26",
+  "filename": "TIA_TextList_Editor_MULTI_v5.26.html",
+  "date": "2026-12-01",
+  "wrapper": "1.1.0",
   "notes": [
-    "Il nome della lingua letto dal file Excel viene mostrato sempre come testo nelle tabelle di Confronta due file e Unisci file: un file costruito apposta non puo' piu' far eseguire comandi alla pagina",
-    "La pagina non scarica piu' i caratteri da Google: usa quelli di Windows e all'apertura non contatta nessun sito",
-    "Nuova protezione della pagina: nessun codice preso da fuori e dati verso internet solo per il controllo aggiornamenti",
-    "Manuale: capitolo 1, cosa funziona senza internet"
+    "Nuova app desktop (exe 1.1.0): si apre subito e cerca gli aggiornamenti in sottofondo; la versione nuova vale dal riavvio",
+    "App desktop: usa un aggiornamento solo se la firma della versione pubblicata e' giusta, altrimenti resta su quella che ha",
+    "App desktop: usa il proxy aziendale con l'utente di Windows, si puo' aprire due volte, la finestra mostra solo il programma",
+    "Gli exe vecchi avvisano a ogni avvio che c'e' un exe nuovo da scaricare",
+    "Manuale: capitolo 10 aggiornato (aggiornamenti firmati, avvio, cosa fare con l'avviso exe nuovo)"
   ]
 }

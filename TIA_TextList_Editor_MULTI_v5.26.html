@@ -6,7 +6,7 @@
      andare SOLO verso api.github.com (controllo aggiornamenti). Deve restare prima di ogni script.
      Se un giorno serve un nuovo indirizzo internet, va aggiunto qui, altrimenti il browser lo blocca. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
-<title>TIA Portal Text List Editor v5.25</title>
+<title>TIA Portal Text List Editor v5.26</title>
 <script>
 /* Tema chiaro/scuro. Questo pezzo sta qui in alto apposta: deve girare prima
    che il browser disegni la pagina, altrimenti aprendo con il tema scuro si
@@ -394,7 +394,7 @@ tr:focus-within .row-del-btn{opacity:1} /* visibile anche quando il cursore dell
     <div style="font-size:40px;margin-bottom:16px">⚙️</div>
     <h1>TIA Portal Text List Editor</h1>
     <p style="margin-bottom:6px">Carica il file Excel esportato dal TIA Portal.<br>Dopo il caricamento puoi scegliere quali elenchi aprire.</p>
-    <p style="font-size:12px;color:var(--text-3);margin-bottom:18px">versione app: <span style="font-family:'JetBrains Mono','Cascadia Mono',Consolas,monospace;color:var(--ver-fg-2)" id="appVerLabel">v5.25</span> &nbsp;·&nbsp; <button onclick="openHelp()" style="background:none;border:none;color:var(--ver-fg-2);cursor:pointer;font-size:12px;text-decoration:underline">❓ Manuale & Changelog</button> &nbsp;·&nbsp; <button class="btn-tema" onclick="toggleTema()" title="Tema chiaro / scuro" style="border:none;border-radius:6px;cursor:pointer;padding:3px 9px">☀️</button><span class="desk-dl"> &nbsp;·&nbsp; <a class="desk-dl-link" href="#" target="_blank" rel="noopener" style="color:var(--ver-fg-2);font-size:12px;text-decoration:underline" title="Scarica l'app desktop per Windows (TiaTextEditor.exe), sempre l'ultima versione">⬇ Scarica l'app desktop</a></span></p>
+    <p style="font-size:12px;color:var(--text-3);margin-bottom:18px">versione app: <span style="font-family:'JetBrains Mono','Cascadia Mono',Consolas,monospace;color:var(--ver-fg-2)" id="appVerLabel">v5.26</span> &nbsp;·&nbsp; <button onclick="openHelp()" style="background:none;border:none;color:var(--ver-fg-2);cursor:pointer;font-size:12px;text-decoration:underline">❓ Manuale & Changelog</button> &nbsp;·&nbsp; <button class="btn-tema" onclick="toggleTema()" title="Tema chiaro / scuro" style="border:none;border-radius:6px;cursor:pointer;padding:3px 9px">☀️</button><span class="desk-dl"> &nbsp;·&nbsp; <a class="desk-dl-link" href="#" target="_blank" rel="noopener" style="color:var(--ver-fg-2);font-size:12px;text-decoration:underline" title="Scarica l'app desktop per Windows (TiaTextEditor.exe), sempre l'ultima versione">⬇ Scarica l'app desktop</a></span></p>
     <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap">
       <label class="upload-btn">📂 Carica Export.xlsx<input type="file" accept=".xlsx,.xls" id="fileInput" style="display:none"></label>
       <button class="upload-btn" style="background:var(--cyan);box-shadow:0 4px 12px rgba(8,145,178,.35)" onclick="showDiffUploadScreen()">🔀 Confronta due file</button>
@@ -3426,9 +3426,16 @@ function exportMergedFile(data){
 }
 
 /* ========== HELP MODAL ========== */
-const APP_VERSION='5.25';
+const APP_VERSION='5.26';
 const CHANGELOG=[
-  {ver:'5.25',date:'2026-11-27',cur:true,items:[
+  {ver:'5.26',date:'2026-12-01',cur:true,items:[
+    'Nuova app desktop (exe 1.1.0): si apre subito e cerca gli aggiornamenti in sottofondo; la versione nuova vale dal riavvio',
+    'App desktop: usa un aggiornamento solo se la firma della versione pubblicata e\' giusta, altrimenti resta su quella che ha',
+    'App desktop: usa il proxy aziendale con l\'utente di Windows, si puo\' aprire due volte, la finestra mostra solo il programma',
+    'Gli exe vecchi avvisano a ogni avvio che c\'e\' un exe nuovo da scaricare',
+    'Manuale: capitolo 10 aggiornato (aggiornamenti firmati, avvio, cosa fare con l\'avviso exe nuovo)',
+  ]},
+  {ver:'5.25',date:'2026-11-27',cur:false,items:[
     'Il nome della lingua letto dal file Excel viene mostrato sempre come testo nelle tabelle di Confronta due file e Unisci file: un file costruito apposta non puo\' piu\' far eseguire comandi alla pagina',
     'La pagina non scarica piu\' i caratteri da Google: usa quelli di Windows e all\'apertura non contatta nessun sito',
     'Nuova protezione della pagina: nessun codice preso da fuori e dati verso internet solo per il controllo aggiornamenti',
@@ -4143,10 +4150,30 @@ lasciato. La memoria è di questo computer, quindi su un altro PC la scelta va r
 
 <h3>Cosa c'è di diverso nell'app desktop</h3>
 <ul>
-  <li><strong>Si aggiorna da sola.</strong> A ogni avvio controlla se c'è una versione nuova e la prende. Non devi riscaricare l'exe.</li>
+  <li><strong>Si apre subito e si aggiorna da sola.</strong> All'avvio l'app parte con la versione che ha già, senza aspettare internet.
+      Intanto, in sottofondo, controlla se ce n'è una nuova e la scarica. Quando è pronta, nel titolo della finestra compare
+      <em>"aggiornamento vX pronto: riavvia per usarlo"</em> e in basso un avviso: chiudi l'app e riaprila quando ti fa comodo.
+      Non devi riscaricare l'exe.</li>
+  <li><strong>Controlla che l'aggiornamento sia autentico.</strong> Ogni versione pubblicata ha una <em>firma</em>, come un sigillo.
+      Prima di usare la versione scaricata l'app controlla il sigillo: se la pagina è stata cambiata anche di una lettera,
+      o non è firmata, o è una versione vecchia spacciata per nuova, la butta via e continua con quella che ha. Tu non devi fare niente.</li>
+  <li><strong>Rete aziendale.</strong> Se in azienda internet passa da un proxy, l'app lo usa da sola con il tuo utente di Windows.
+      Se internet non c'è, l'app funziona lo stesso: semplicemente non si aggiorna.</li>
+  <li><strong>Puoi aprirla anche due volte</strong>, per esempio per tenere due file affiancati.</li>
+  <li>La finestra mostra <strong>solo</strong> il programma: non può aprire altri siti né altre pagine.</li>
   <li>Dentro l'app il pulsante <span class="kbd">🖥️</span> e il collegamento <em>⬇ Scarica l'app desktop</em> <strong>non ci sono</strong>, perché l'app ce l'hai già.</li>
   <li>Chiudendo la finestra con la X non compare la domanda sul lavoro non scaricato (vedi il capitolo 1): scarica sempre il file prima di chiudere.</li>
 </ul>
+
+<h3>Se all'avvio compare "È disponibile una nuova versione dell'applicazione (exe)"</h3>
+<p>Vuol dire che stai usando un exe vecchio, senza il controllo del sigillo. Fai così, una volta sola:</p>
+<ol style="font-size:13px;color:var(--text-mid);padding-left:20px;line-height:2">
+  <li>premi <strong>Sì</strong>: si apre la pagina con l'ultima versione;</li>
+  <li>scarica <strong>TiaTextEditor.exe</strong> (vedi sopra <em>Come si scarica l'app desktop</em>);</li>
+  <li>chiudi l'app vecchia e metti il file nuovo al posto di quello vecchio (per esempio sul Desktop, sostituendolo);</li>
+  <li>apri il nuovo exe: l'avviso non compare più. I tuoi file Excel non vengono toccati.</li>
+</ol>
+<p>Se premi <strong>No</strong> l'app si apre lo stesso, ma l'avviso ricompare all'avvio successivo.</p>
 `
 
 function buildChangelogHTML(){
