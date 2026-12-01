@@ -1,9 +1,11 @@
 {
-  "version": "5.24",
-  "filename": "TIA_TextList_Editor_MULTI_v5.24.html",
-  "date": "2026-11-13",
+  "version": "5.25",
+  "filename": "TIA_TextList_Editor_MULTI_v5.25.html",
+  "date": "2026-11-27",
   "notes": [
-    "Nuovo pulsante 🖥️ in alto e collegamento \"⬇ Scarica l'app desktop\" nella schermata iniziale: scaricano sempre l'ultima versione di TiaTextEditor.exe. Dentro l'app desktop non compaiono",
-    "Manuale: nuovo capitolo 10 su come scaricare e aprire l'app desktop"
+    "Il nome della lingua letto dal file Excel viene mostrato sempre come testo nelle tabelle di Confronta due file e Unisci file: un file costruito apposta non puo' piu' far eseguire comandi alla pagina",
+    "La pagina non scarica piu' i caratteri da Google: usa quelli di Windows e all'apertura non contatta nessun sito",
+    "Nuova protezione della pagina: nessun codice preso da fuori e dati verso internet solo per il controllo aggiornamenti",
+    "Manuale: capitolo 1, cosa funziona senza internet"
   ]
 }
