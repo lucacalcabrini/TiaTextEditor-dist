@@ -1,13 +1,13 @@
 {
-  "version": "5.26",
-  "filename": "TIA_TextList_Editor_MULTI_v5.26.html",
-  "date": "2026-12-01",
+  "version": "5.27",
+  "filename": "TIA_TextList_Editor_MULTI_v5.27.html",
+  "date": "2026-12-18",
   "wrapper": "1.1.0",
   "notes": [
-    "Nuova app desktop (exe 1.1.0): si apre subito e cerca gli aggiornamenti in sottofondo; la versione nuova vale dal riavvio",
-    "App desktop: usa un aggiornamento solo se la firma della versione pubblicata e' giusta, altrimenti resta su quella che ha",
-    "App desktop: usa il proxy aziendale con l'utente di Windows, si puo' aprire due volte, la finestra mostra solo il programma",
-    "Gli exe vecchi avvisano a ogni avvio che c'e' un exe nuovo da scaricare",
-    "Manuale: capitolo 10 aggiornato (aggiornamenti firmati, avvio, cosa fare con l'avviso exe nuovo)"
+    "Colonna di sinistra come in TIA Portal: col simbolo ◀ si chiude e resta una striscia sottile, un clic sulla striscia la riapre",
+    "Simbolo ▯ scomparsa automatica: la colonna si apre passando col mouse sulla striscia e si richiude da sola",
+    "Vale per Vista insieme, Editor gruppi e Confronta due file; la scelta resta memorizzata",
+    "Nuovo tasto Alt+L: apre e chiude la colonna di sinistra, con il cursore gia' nel filtro",
+    "Manuale: nuovo capitolo 11, colonna di sinistra a scomparsa"
   ]
 }

@@ -6,7 +6,7 @@
      andare SOLO verso api.github.com (controllo aggiornamenti). Deve restare prima di ogni script.
      Se un giorno serve un nuovo indirizzo internet, va aggiunto qui, altrimenti il browser lo blocca. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
-<title>TIA Portal Text List Editor v5.26</title>
+<title>TIA Portal Text List Editor v5.27</title>
 <script>
 /* Tema chiaro/scuro. Questo pezzo sta qui in alto apposta: deve girare prima
    che il browser disegni la pagina, altrimenti aprendo con il tema scuro si
@@ -383,6 +383,21 @@ tr:focus-within .row-del-btn{opacity:1} /* visibile anche quando il cursore dell
 .app-ver-info{display:flex;align-items:center;gap:8px;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin-bottom:16px}
 .app-ver-info span{font-size:12px;color:var(--text-2)}
 .app-ver-info strong{font-family:'JetBrains Mono','Cascadia Mono',Consolas,monospace;color:var(--text-strong);font-size:13px}
+/* ---- Colonna di sinistra, come i pannelli di TIA Portal ----
+   html[data-colonna]: aperta (normale) / chiusa (solo striscia) / auto (striscia,
+   la colonna si apre SOPRA la tabella passando col mouse). */
+.compare-layout,.main,.diff-layout{position:relative}
+.lato-striscia{display:none;width:26px;flex-shrink:0;flex-direction:column;align-items:center;gap:10px;padding-top:10px;background:var(--surface);border-right:1px solid var(--border);cursor:pointer;user-select:none}
+.lato-striscia:hover{background:var(--surface-3)}
+.lato-freccia{font-size:10px;color:var(--text-muted)}
+.lato-nome{writing-mode:vertical-rl;transform:rotate(180deg);font-size:12px;font-weight:600;letter-spacing:.04em;color:var(--text-2);white-space:nowrap}
+html[data-colonna="chiusa"] .lato,html[data-colonna="auto"] .lato{display:none}
+html[data-colonna="chiusa"] .lato-striscia,html[data-colonna="auto"] .lato-striscia{display:flex}
+html[data-colonna="auto"] .lato.lato-aperta{display:flex;position:absolute;left:26px;top:0;bottom:0;z-index:60;box-shadow:6px 0 22px var(--shadow)}
+.lato-pulsanti{display:inline-flex;gap:2px;margin-left:auto;flex-shrink:0}
+.lato-btn{border:none;background:none;cursor:pointer;font-size:13px;line-height:1;padding:3px 6px;border-radius:4px;color:var(--text-muted)}
+.lato-btn:hover{background:var(--surface-3);color:var(--text)}
+html[data-colonna="auto"] .lato-auto{background:var(--tint-blue);color:var(--blue-t)}
 </style>
 </head>
 <body>
@@ -394,7 +409,7 @@ tr:focus-within .row-del-btn{opacity:1} /* visibile anche quando il cursore dell
     <div style="font-size:40px;margin-bottom:16px">⚙️</div>
     <h1>TIA Portal Text List Editor</h1>
     <p style="margin-bottom:6px">Carica il file Excel esportato dal TIA Portal.<br>Dopo il caricamento puoi scegliere quali elenchi aprire.</p>
-    <p style="font-size:12px;color:var(--text-3);margin-bottom:18px">versione app: <span style="font-family:'JetBrains Mono','Cascadia Mono',Consolas,monospace;color:var(--ver-fg-2)" id="appVerLabel">v5.26</span> &nbsp;·&nbsp; <button onclick="openHelp()" style="background:none;border:none;color:var(--ver-fg-2);cursor:pointer;font-size:12px;text-decoration:underline">❓ Manuale & Changelog</button> &nbsp;·&nbsp; <button class="btn-tema" onclick="toggleTema()" title="Tema chiaro / scuro" style="border:none;border-radius:6px;cursor:pointer;padding:3px 9px">☀️</button><span class="desk-dl"> &nbsp;·&nbsp; <a class="desk-dl-link" href="#" target="_blank" rel="noopener" style="color:var(--ver-fg-2);font-size:12px;text-decoration:underline" title="Scarica l'app desktop per Windows (TiaTextEditor.exe), sempre l'ultima versione">⬇ Scarica l'app desktop</a></span></p>
+    <p style="font-size:12px;color:var(--text-3);margin-bottom:18px">versione app: <span style="font-family:'JetBrains Mono','Cascadia Mono',Consolas,monospace;color:var(--ver-fg-2)" id="appVerLabel">v5.27</span> &nbsp;·&nbsp; <button onclick="openHelp()" style="background:none;border:none;color:var(--ver-fg-2);cursor:pointer;font-size:12px;text-decoration:underline">❓ Manuale & Changelog</button> &nbsp;·&nbsp; <button class="btn-tema" onclick="toggleTema()" title="Tema chiaro / scuro" style="border:none;border-radius:6px;cursor:pointer;padding:3px 9px">☀️</button><span class="desk-dl"> &nbsp;·&nbsp; <a class="desk-dl-link" href="#" target="_blank" rel="noopener" style="color:var(--ver-fg-2);font-size:12px;text-decoration:underline" title="Scarica l'app desktop per Windows (TiaTextEditor.exe), sempre l'ultima versione">⬇ Scarica l'app desktop</a></span></p>
     <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap">
       <label class="upload-btn">📂 Carica Export.xlsx<input type="file" accept=".xlsx,.xls" id="fileInput" style="display:none"></label>
       <button class="upload-btn" style="background:var(--cyan);box-shadow:0 4px 12px rgba(8,145,178,.35)" onclick="showDiffUploadScreen()">🔀 Confronta due file</button>
@@ -562,7 +577,9 @@ tr:focus-within .row-del-btn{opacity:1} /* visibile anche quando il cursore dell
     </div>
   </div>
   <div class="compare-layout">
-    <div class="compare-panel">
+    <div class="lato-striscia" onclick="latoClicStriscia(this)" title="Colonna Elenchi (Alt+L)"><span class="lato-freccia">▶</span><span class="lato-nome">Elenchi</span></div>
+    <div class="compare-panel lato">
+      <div class="diff-sidebar-hdr" style="display:flex;align-items:center"><span>Elenchi</span><span class="lato-pulsanti"><button class="lato-btn lato-auto" onclick="latoAuto(this)" title="Scomparsa automatica">▯</button><button class="lato-btn lato-chiudi" onclick="latoChiudi(this)" title="Chiudi la colonna (Alt+L)">◀</button></span></div>
       <div class="compare-actions">
         <button class="pill-btn" id="cmpAllBtn" data-label="Seleziona tutti" onclick="selectAllCompareLists(true)">Seleziona tutti</button>
         <button class="pill-btn" id="cmpNoneBtn" data-label="Deseleziona tutti" onclick="selectAllCompareLists(false)">Deseleziona tutti</button>
@@ -605,8 +622,9 @@ tr:focus-within .row-del-btn{opacity:1} /* visibile anche quando il cursore dell
     </div>
   </div>
   <div class="main">
-    <div class="sidebar" id="sidebar">
-      <div class="sidebar-header"><span id="sidebarTitle" style="font-weight:600;font-size:13px;color:var(--text-2)"></span><button class="sidebar-toggle" onclick="toggleSidebar()">◀</button></div>
+    <div class="lato-striscia" onclick="latoClicStriscia(this)" title="Colonna Gruppi (Alt+L)"><span class="lato-freccia">▶</span><span class="lato-nome">Gruppi</span></div>
+    <div class="sidebar lato" id="sidebar">
+      <div class="sidebar-header"><span id="sidebarTitle" style="font-weight:600;font-size:13px;color:var(--text-2)"></span><span class="lato-pulsanti"><button class="lato-btn lato-auto" onclick="latoAuto(this)" title="Scomparsa automatica">▯</button><button class="lato-btn lato-chiudi" onclick="latoChiudi(this)" title="Chiudi la colonna (Alt+L)">◀</button></span></div>
       <div id="sidebarBody"><div class="sidebar-search"><input type="text" placeholder="Filtra gruppi..." id="sidebarSearch" oninput="filterGroups()"></div><div class="sidebar-list" id="sidebarList"></div></div>
     </div>
     <div class="content" id="content">
@@ -644,8 +662,9 @@ tr:focus-within .row-del-btn{opacity:1} /* visibile anche quando il cursore dell
     </div>
   </div>
   <div class="diff-layout">
-    <div class="diff-sidebar">
-      <div class="diff-sidebar-hdr" id="diffSidebarHdr">Elenchi</div>
+    <div class="lato-striscia" onclick="latoClicStriscia(this)" title="Colonna Elenchi (Alt+L)"><span class="lato-freccia">▶</span><span class="lato-nome">Elenchi</span></div>
+    <div class="diff-sidebar lato">
+      <div class="diff-sidebar-hdr" style="display:flex;align-items:center"><span id="diffSidebarHdr">Elenchi</span><span class="lato-pulsanti"><button class="lato-btn lato-auto" onclick="latoAuto(this)" title="Scomparsa automatica">▯</button><button class="lato-btn lato-chiudi" onclick="latoChiudi(this)" title="Chiudi la colonna (Alt+L)">◀</button></span></div>
       <div class="diff-sidebar-search"><input type="text" placeholder="Filtra elenchi..." id="diffSidebarSearch" oninput="filterDiffSidebar()"></div>
       <div class="diff-list" id="diffList"></div>
     </div>
@@ -773,6 +792,79 @@ function aggiornaIconaTema(){
   });
 }
 function toggleTema(){applicaTema(temaCorrente()==='scuro'?'chiaro':'scuro');}
+
+/* ---- Colonna di sinistra, come i pannelli di TIA Portal --------------------
+   Uno stato solo per le tre colonne (Editor gruppi, Vista insieme, Confronta
+   file), ricordato su questo PC:
+     aperta -> colonna sempre visibile
+     chiusa -> resta una striscia sottile col nome in verticale; un clic la riapre
+     auto   -> scomparsa automatica: resta la striscia; passando col mouse la
+               colonna si apre SOPRA la tabella e si richiude quando il mouse esce */
+let latoModo='aperta';
+function latoImposta(m){
+  latoModo=m;
+  document.documentElement.setAttribute('data-colonna',m);
+  document.querySelectorAll('.lato').forEach(p=>{p.classList.remove('lato-aperta');p._latoTastiera=false;});
+  document.querySelectorAll('.lato-auto').forEach(b=>{b.title=m==='auto'
+    ?'Scomparsa automatica attiva: clic per tenere la colonna sempre aperta'
+    :'Scomparsa automatica: la colonna si nasconde e riappare passando col mouse sul bordo';});
+  try{localStorage.setItem('tiaColonna',m);}catch(e){}
+}
+function latoAuto(){latoImposta(latoModo==='auto'?'aperta':'auto');}
+function latoChiudi(){latoImposta('chiusa');}
+function latoClicStriscia(s){
+  if(latoModo==='chiusa'){latoImposta('aperta');return;}
+  if(latoModo==='auto') latoMostra(s.nextElementSibling,false);
+}
+function latoMostra(p,daTastiera){
+  if(!p||latoModo!=='auto') return;
+  clearTimeout(p._latoTimer);
+  p._latoTastiera=!!daTastiera;
+  p.classList.add('lato-aperta');
+}
+// Si richiude quando il mouse esce. Resta aperta solo se si sta scrivendo nel
+// filtro, o se e' stata aperta da tastiera: allora si chiude quando il cursore esce.
+function latoNascondi(p,subito){
+  if(!p) return;
+  clearTimeout(p._latoTimer);
+  const chiudi=()=>{p.classList.remove('lato-aperta');p._latoTastiera=false;};
+  if(subito){chiudi();if(p.contains(document.activeElement)) document.activeElement.blur();return;}
+  p._latoTimer=setTimeout(()=>{
+    if(p._latoMouse) return;
+    const a=document.activeElement;
+    if(p.contains(a)&&(p._latoTastiera||(a.tagName==='INPUT'&&a.type!=='checkbox'))) return;
+    chiudi();
+  },350);
+}
+function latoVisibile(){
+  return [...document.querySelectorAll('.lato')].find(p=>{
+    const s=p.closest('[id$="Screen"]');return s&&getComputedStyle(s).display!=='none';})||null;
+}
+function latoTastiera(){   // Alt+L
+  const p=latoVisibile(); if(!p) return;
+  if(latoModo==='aperta'){latoImposta('chiusa');return;}
+  if(latoModo==='chiusa') latoImposta('aperta');
+  else if(p.classList.contains('lato-aperta')){latoNascondi(p,true);return;}
+  else latoMostra(p,true);
+  const campo=p.querySelector('input[type="text"],input.selector-search');
+  if(campo) setTimeout(()=>campo.focus(),0);
+}
+function latoInit(){
+  let m='aperta';
+  try{const v=localStorage.getItem('tiaColonna');if(v==='chiusa'||v==='auto') m=v;}catch(e){}
+  document.querySelectorAll('.lato').forEach(p=>{
+    p.addEventListener('mouseenter',()=>{p._latoMouse=true;clearTimeout(p._latoTimer);});
+    p.addEventListener('mouseleave',()=>{p._latoMouse=false;if(latoModo==='auto') latoNascondi(p);});
+    p.addEventListener('focusout',()=>{if(latoModo==='auto') setTimeout(()=>{if(!p.contains(document.activeElement)){p._latoTastiera=false;latoNascondi(p);}},0);});
+    const s=p.previousElementSibling;
+    if(s&&s.classList.contains('lato-striscia')){
+      s.addEventListener('mouseenter',()=>latoMostra(p,false));
+      s.addEventListener('mouseleave',()=>{if(latoModo==='auto') latoNascondi(p);});
+    }
+  });
+  latoImposta(m);
+}
+latoInit();
 aggiornaIconaTema();
 
 function langColor(l){return 'var(--lang-'+langTinta(l)+'-t)';}  // scritte
@@ -2224,7 +2316,7 @@ function doExport(){
   showToast('✅ '+nome);
 }
 
-function toggleSidebar(){sidebarCollapsed=!sidebarCollapsed;document.getElementById('sidebar').classList.toggle('collapsed',sidebarCollapsed);document.getElementById('sidebarBody').style.display=sidebarCollapsed?'none':'';document.getElementById('sidebarTitle').style.display=sidebarCollapsed?'none':'';}
+function toggleSidebar(){latoChiudi();}
 function buildSidebar(){document.getElementById('sidebarTitle').textContent='Gruppi ('+Object.keys(groups).length+')';filterGroups();}
 function filterGroups(){
   const search=(document.getElementById('sidebarSearch').value||'').toLowerCase();
@@ -3426,9 +3518,16 @@ function exportMergedFile(data){
 }
 
 /* ========== HELP MODAL ========== */
-const APP_VERSION='5.26';
+const APP_VERSION='5.27';
 const CHANGELOG=[
-  {ver:'5.26',date:'2026-12-01',cur:true,items:[
+  {ver:'5.27',date:'2026-12-18',cur:true,items:[
+    'Colonna di sinistra come in TIA Portal: col simbolo ◀ si chiude e resta una striscia sottile, un clic sulla striscia la riapre',
+    'Simbolo ▯ scomparsa automatica: la colonna si apre passando col mouse sulla striscia e si richiude da sola',
+    'Vale per Vista insieme, Editor gruppi e Confronta due file; la scelta resta memorizzata',
+    'Nuovo tasto Alt+L: apre e chiude la colonna di sinistra, con il cursore gia\' nel filtro',
+    'Manuale: nuovo capitolo 11, colonna di sinistra a scomparsa',
+  ]},
+  {ver:'5.26',date:'2026-12-01',cur:false,items:[
     'Nuova app desktop (exe 1.1.0): si apre subito e cerca gli aggiornamenti in sottofondo; la versione nuova vale dal riavvio',
     'App desktop: usa un aggiornamento solo se la firma della versione pubblicata e\' giusta, altrimenti resta su quella che ha',
     'App desktop: usa il proxy aziendale con l\'utente di Windows, si puo\' aprire due volte, la finestra mostra solo il programma',
@@ -3773,6 +3872,7 @@ const KEY_GROUPS=[
     ['Ctrl+F','Va alla casella di ricerca della schermata. Da lì <span class="kbd">↓</span> o <span class="kbd">Invio</span> portano al risultato.'],
     ['Alt+↓ / Alt+↑','Gruppo successivo / precedente, oppure elenco successivo / precedente.','Editor gruppi e Confronta due file'],
     ['Alt+V','Passa da Editor gruppi a Vista insieme, e ritorno.'],
+    ['Alt+L','Apre o chiude la colonna di sinistra, quella con gli elenchi. Quando si apre, il cursore va nella casella del filtro.','Editor gruppi, Vista insieme e Confronta due file'],
     ['Ctrl+Invio','Apre l\'Editor gruppi con gli elenchi spuntati.','schermata Seleziona elenchi'],
     ['Tab / Spazio','Tab passa al pulsante o alla casella successiva, Spazio spunta la casella o preme il pulsante.','fuori dalla tabella'],
     ['F1','Apre e chiude questa legenda.'],
@@ -3820,6 +3920,7 @@ const MANUAL_HTML=`
   <li><a href="#s8" onclick="document.getElementById('s8').scrollIntoView({behavior:'smooth'})" style="color:var(--blue-t);text-decoration:none">Lavorare senza mouse e riepilogo dei tasti</a></li>
   <li><a href="#s9" onclick="document.getElementById('s9').scrollIntoView({behavior:'smooth'})" style="color:var(--blue-t);text-decoration:none">Tema chiaro e tema scuro</a></li>
   <li><a href="#s10" onclick="document.getElementById('s10').scrollIntoView({behavior:'smooth'})" style="color:var(--blue-t);text-decoration:none">App desktop (TiaTextEditor.exe)</a></li>
+  <li><a href="#s11" onclick="document.getElementById('s11').scrollIntoView({behavior:'smooth'})" style="color:var(--blue-t);text-decoration:none">Colonna di sinistra a scomparsa</a></li>
 </ol>
 
 <hr style="border:none;border-top:1px solid var(--border);margin:16px 0">
@@ -4174,6 +4275,74 @@ lasciato. La memoria è di questo computer, quindi su un altro PC la scelta va r
   <li>apri il nuovo exe: l'avviso non compare più. I tuoi file Excel non vengono toccati.</li>
 </ol>
 <p>Se premi <strong>No</strong> l'app si apre lo stesso, ma l'avviso ricompare all'avvio successivo.</p>
+
+<hr style="border:none;border-top:1px solid var(--border);margin:16px 0">
+
+<h3 id="s11">🗂 11 — Colonna di sinistra a scomparsa</h3>
+<p>La <strong>colonna di sinistra</strong> è quella con l’elenco degli elenchi o dei gruppi. C’è in tre schermate:
+<em>Vista insieme</em>, <em>Editor gruppi</em> e <em>Confronta due file</em>.</p>
+<p>Quando il programma occupa solo metà dello schermo, per esempio perché nell’altra metà hai TIA Portal,
+quella colonna toglie parecchio spazio alla tabella. Per questo la puoi chiudere, oppure farla sparire da sola:
+funziona come i pannelli di TIA Portal, quello della <em>Navigazione del progetto</em>.</p>
+
+<h3>I due simboli</h3>
+<p>In alto a destra della colonna, nella riga col titolo (<em>Elenchi</em> o <em>Gruppi</em>), ci sono due piccoli simboli:</p>
+<ul>
+  <li><strong>◀ — chiudi.</strong> La colonna si chiude. Al suo posto resta una <strong>striscia sottile</strong> sul bordo
+      sinistro, con il nome scritto in verticale e una freccetta ▸ in cima. La tabella si allarga e prende tutto lo spazio.</li>
+  <li><strong>▯ — scomparsa automatica.</strong> La colonna si chiude da sola e resta la striscia. Quando questo modo è
+      acceso, il simbolo ▯ è colorato di blu.</li>
+</ul>
+
+<h3>I tre modi, uno per uno</h3>
+<table style="width:100%;border-collapse:collapse;font-size:12px;margin:6px 0 10px">
+  <thead><tr style="background:var(--surface-2)">
+    <th style="padding:6px 10px;text-align:left;border-bottom:2px solid var(--border);color:var(--text-3)">Modo</th>
+    <th style="padding:6px 10px;text-align:left;border-bottom:2px solid var(--border);color:var(--text-3)">Cosa vedi</th>
+    <th style="padding:6px 10px;text-align:left;border-bottom:2px solid var(--border);color:var(--text-3)">Come vedi la colonna</th>
+  </tr></thead>
+  <tbody>
+    <tr style="border-bottom:1px solid var(--border-soft)"><td style="padding:5px 10px"><strong>Aperta</strong> (normale)</td>
+      <td style="padding:5px 10px">La colonna è sempre lì, come prima.</td><td style="padding:5px 10px">—</td></tr>
+    <tr style="border-bottom:1px solid var(--border-soft)"><td style="padding:5px 10px"><strong>Chiusa</strong> (con ◀)</td>
+      <td style="padding:5px 10px">Solo la striscia sottile.</td>
+      <td style="padding:5px 10px"><strong>Clicca la striscia</strong>: la colonna si riapre e resta aperta.</td></tr>
+    <tr style="border-bottom:1px solid var(--border-soft)"><td style="padding:5px 10px"><strong>Scomparsa automatica</strong> (con ▯)</td>
+      <td style="padding:5px 10px">Solo la striscia sottile.</td>
+      <td style="padding:5px 10px"><strong>Porta il mouse sulla striscia</strong>: la colonna si apre <em>sopra</em> la tabella.
+      Quando togli il mouse dalla colonna, si richiude da sola.</td></tr>
+  </tbody>
+</table>
+
+<h3>Passo passo: colonna a scomparsa accanto a TIA Portal</h3>
+<ol>
+  <li>Apri la schermata che ti serve, per esempio la <em>Vista insieme</em>.</li>
+  <li>In alto a destra della colonna di sinistra clicca <strong>▯</strong>. La colonna sparisce e resta la striscia
+      sul bordo; la tabella si allarga.</li>
+  <li>Quando vuoi scegliere un elenco, porta il mouse sulla striscia a sinistra: la colonna si apre sopra la tabella.</li>
+  <li>Spunta gli elenchi o clicca il gruppo che ti serve. Finché il mouse resta sulla colonna, la colonna resta aperta.</li>
+  <li>Sposta il mouse sulla tabella: la colonna si richiude da sola.</li>
+  <li>Per tornare alla colonna sempre aperta, apri la colonna e clicca di nuovo <strong>▯</strong>.</li>
+</ol>
+
+<div class="tip">Se stai scrivendo nella casella <em>Filtra…</em> della colonna, la colonna resta aperta anche se il mouse
+esce: così non ti scappa via mentre scrivi. Si richiude quando clicchi sulla tabella.</div>
+
+<h3>Da tastiera</h3>
+<p>Premi <span class="kbd">Alt+L</span> (L come <em>laterale</em>):</p>
+<ul>
+  <li>se la colonna è aperta, si chiude;</li>
+  <li>se è chiusa, si riapre;</li>
+  <li>se è a scomparsa automatica, si apre sopra la tabella e il cursore va già nella casella <em>Filtra…</em>:
+      scrivi, scegli, e premi di nuovo <span class="kbd">Alt+L</span> per richiuderla.</li>
+</ul>
+
+<h3>Da sapere</h3>
+<ul>
+  <li>La scelta vale per tutte e tre le schermate insieme, e resta ricordata su questo computer: quando riapri il programma
+      la ritrovi com’era.</li>
+  <li>Non cambia niente nel file che esporti: riguarda solo quello che vedi a schermo.</li>
+</ul>
 `
 
 function buildChangelogHTML(){
@@ -4383,6 +4552,8 @@ document.addEventListener('keydown',ev=>{
     return;
   }
   if(ctrl&&ev.key==='Enter'&&onSelection){ev.preventDefault(); startEditingSelected(); return;}
+  // Alt+L: apre o chiude la colonna di sinistra della schermata
+  if(ev.altKey&&!ctrl&&ev.key.toLowerCase()==='l'&&(onEditor||onCompare||onDiff)){ev.preventDefault();latoTastiera();return;}
   if(ev.altKey&&!ctrl&&ev.key.toLowerCase()==='v'&&(onEditor||onCompare)){
     ev.preventDefault();
     if(onEditor) showCompareScreen(); else showEditor();
